@@ -24,8 +24,55 @@ des machines et des choix techniques.
 
 ## Avancement
 
-- [x] Jour 1 : VMs DC01 et CLIENT01 créées, réseau interne isolé configuré
-- [ ] Jour 2 : Promotion en contrôleur de domaine, DNS, DHCP
+- [x] Jour 1 : VMs DCO1 et CLIENT02 créées, réseau interne isolé configuré
+- [x] Jour 2 : Promotion en contrôleur de domaine, DNS, DHCP
 - [ ] Jour 3 : Peuplement AD, jonction du client, première GPO
 - [ ] Jour 4 : Durcissement CIS Benchmark
 - [ ] Jour 5 : Cartographie BloodHound, documentation finale
+
+---
+
+## Jour 1 — Infrastructure de base
+
+### Réalisé
+- Réseau interne VirtualBox `intnet`, isolé d'Internet
+- VM DCO1 (Windows Server 2022) : IP statique 10.10.10.10
+- VM CLIENT02 (Windows 11) : configuration de base
+- Dépôt Git initialisé, schéma réseau documenté
+
+Détail complet : [docs/network-diagram.md](docs/network-diagram.md)
+
+---
+
+## Jour 2 — Contrôleur de domaine, DNS, DHCP
+
+### Réalisé
+- Installation du rôle AD DS sur DCO1
+- Promotion de DCO1 en contrôleur de domaine, création de la forêt `lab.local` (NetBIOS : `LAB`)
+- DNS installé et fonctionnel (installé automatiquement avec AD DS)
+- Installation du rôle DHCP sur DCO1
+- Création du scope DHCP `Lab-Scope` (plage 10.10.10.100-200)
+- Autorisation du serveur DHCP dans l'annuaire AD (`Add-DhcpServerInDC`)
+- Test réussi : CLIENT02 reçoit automatiquement une adresse IP (10.10.10.100) via DHCP
+
+### Problèmes rencontrés et résolus
+Détail complet du diagnostic (coquille de nommage DCO1/DC01, gel VM, erreur de syntaxe
+PowerShell) : [docs/troubleshooting-jour2.md](docs/troubleshooting-jour2.md)
+
+---
+
+## Jour 3 — Peupler l'annuaire, joindre le client, GPO
+
+*À venir.*
+
+---
+
+## Jour 4 — Durcissement CIS Benchmark
+
+*À venir.*
+
+---
+
+## Jour 5 — Cartographie BloodHound et documentation finale
+
+*À venir.*
