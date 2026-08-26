@@ -27,7 +27,7 @@ des machines et des choix techniques.
 - [x] Jour 1 : VMs DCO1 et CLIENT02 créées, réseau interne isolé configuré
 - [x] Jour 2 : Promotion en contrôleur de domaine, DNS, DHCP
 - [x] Jour 3 : Peuplement AD, jonction du client, première GPO
-- [ ] Jour 4 : Durcissement CIS Benchmark
+- [x] Jour 4 : Durcissement CIS Benchmark
 - [ ] Jour 5 : Cartographie BloodHound, documentation finale
 
 ---
@@ -80,7 +80,27 @@ Détail complet : [docs/troubleshooting-jour3.md](docs/troubleshooting-jour3.md)
 
 ## Jour 4 — Durcissement CIS Benchmark
 
-*À venir.*
+### Réalisé
+8 contrôles CIS appliqués et vérifiés, majoritairement via GPO liées au domaine `lab.local` :
+- Politique de mot de passe (longueur minimale 10 caractères)
+- Politique de verrouillage de compte (5 tentatives / 15 min)
+- Désactivation des ouvertures de session invité non sécurisées
+- Désactivation de SMBv1 (PowerShell, `Disable-WindowsOptionalFeature`)
+- Désactivation de LLMNR (`GPO-Disable-LLMNR`)
+- Protection LSA activée (`RunAsPPL=1`, `GPO-LSA-Protection`)
+- Audit avancé des ouvertures de session, réussite et échec (`GPO-Advanced-Audit`)
+- Restriction du trafic NTLM sortant (`GPO-NTLM-Restriction`)
+
+Application vérifiée sur CLIENT02 via `gpresult /r /scope:computer` : les 8 GPO
+apparaissent dans "Objets Stratégie de groupe appliqués", aucune refusée.
+
+Détail complet, méthode et preuves par contrôle : [hardening/cis-checklist.md](hardening/cis-checklist.md)
+
+### Problèmes rencontrés et résolus
+La politique de mot de passe et le verrouillage de compte, initialement liés
+uniquement à l'OU `Employees`, ne s'appliquaient pas aux comptes de domaine —
+ces deux stratégies ne fonctionnent que liées à la racine du domaine `lab.local`.
+Correction : liaison de `GPO-Password-Policy` à `lab.local` en plus de l'OU.
 
 ---
 
