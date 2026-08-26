@@ -26,7 +26,7 @@ des machines et des choix techniques.
 
 - [x] Jour 1 : VMs DCO1 et CLIENT02 créées, réseau interne isolé configuré
 - [x] Jour 2 : Promotion en contrôleur de domaine, DNS, DHCP
-- [ ] Jour 3 : Peuplement AD, jonction du client, première GPO
+- [x] Jour 3 : Peuplement AD, jonction du client, première GPO
 - [ ] Jour 4 : Durcissement CIS Benchmark
 - [ ] Jour 5 : Cartographie BloodHound, documentation finale
 
@@ -63,7 +63,18 @@ PowerShell) : [docs/troubleshooting-jour2.md](docs/troubleshooting-jour2.md)
 
 ## Jour 3 — Peupler l'annuaire, joindre le client, GPO
 
-*À venir.*
+### Réalisé
+- Création de 3 OUs : `IT`, `Employees`, `Servers` (+ `Workstations` ajoutée en cours de route)
+- Création de 10 comptes utilisateurs de test (`user1` à `user10`) dans `Employees`
+- Création de 2 groupes de sécurité (`G-IT-Amins`, `G-Users-Standard`) avec membres
+- Jonction du poste client au domaine `lab.local`
+  (nom réel Windows : `DESKTOP-ADJR4JD`, identifié comme CLIENT02 au niveau VirtualBox)
+- Création et liaison d'une première GPO (`GPO-Password-Policy`) : longueur minimale
+  du mot de passe fixée à 10 caractères
+- Vérification de l'application effective de la GPO via `gpresult /r`
+
+### Problèmes rencontrés et résolus
+Détail complet : [docs/troubleshooting-jour3.md](docs/troubleshooting-jour3.md)
 
 ---
 
