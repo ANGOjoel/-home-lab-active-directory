@@ -14,8 +14,7 @@ durcissement) et aux enjeux réseau/sécurité infrastructure.
 Voir [docs/network-diagram.md](docs/network-diagram.md) pour le détail du réseau,
 des machines et des choix techniques.
 
-## Structure du dépôt
-
+## Structure du dépôt 
 - `docs/` — documentation, schéma réseau
 - `scripts/` — scripts PowerShell (création OUs, utilisateurs, jonction domaine...)
 - `hardening/` — checklist CIS Benchmark appliquée
@@ -28,19 +27,7 @@ des machines et des choix techniques.
 - [x] Jour 2 : Promotion en contrôleur de domaine, DNS, DHCP
 - [x] Jour 3 : Peuplement AD, jonction du client, première GPO
 - [x] Jour 4 : Durcissement CIS Benchmark
-- [ ] Jour 5 : Cartographie BloodHound, documentation finale
-
----
-
-## Jour 1 — Infrastructure de base
-
-### Réalisé
-- Réseau interne VirtualBox `intnet`, isolé d'Internet
-- VM DCO1 (Windows Server 2022) : IP statique 10.10.10.10
-- VM CLIENT02 (Windows 11) : configuration de base
-- Dépôt Git initialisé, schéma réseau documenté
-
-Détail complet : [docs/network-diagram.md](docs/network-diagram.md)
+- [x] Jour 5 : Cartographie BloodHound, documentation finale
 
 ---
 
@@ -106,4 +93,23 @@ Correction : liaison de `GPO-Password-Policy` à `lab.local` en plus de l'OU.
 
 ## Jour 5 — Cartographie BloodHound et documentation finale
 
-*À venir.*
+### Réalisé
+- Déploiement de BloodHound CE via Docker (Postgres, Neo4j, interface web)
+- Collecte des données AD via SharpHound (`-c All`) depuis CLIENT02
+- Analyse du graphe : aucun chemin direct exploitable entre un utilisateur
+  standard et Domain Admins, aucun compte kerberoastable existant
+- Simulation d'une mauvaise configuration réaliste : création du compte
+  `svc-backup` (SPN + membre direct du groupe Admins du domaine)
+- Chemin d'attaque confirmé dans BloodHound : compte kerberoastable
+  directement membre de Domain Admins → élévation de privilèges possible
+
+Détail complet, graphe et remédiation : [bloodhound/attack-paths.md](bloodhound/attack-paths.md)
+
+### Problèmes rencontrés et résolus
+- Transfert de SharpHound.exe vers CLIENT02 bloqué par l'absence de
+  connexion Internet sur le réseau interne isolé, puis par Windows
+  Defender (SmartScreen + détection HackTool) : contournement via
+  dossier partagé VirtualBox (après installation des Guest Additions)
+  et exclusion temporaire de Defender
+- Noms de groupes AD en français (ex. "Admins du domaine" au lieu de
+  "Domain Admins") à prendre en compte dans les recherches BloodHound
